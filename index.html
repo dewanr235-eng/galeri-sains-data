@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HMPS Sains Data - One Page</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' }</script>
+
+  <style>
+    /* ---------- Global ---------- */
+    :root {
+      --accent: #9f7aea; /* ungu */
+      --accent-2: #ff4db6; /* pink */
+      --gold: #ffd166;
+    }
+
+    body { -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+
+    /* Fade-in */
+    .fade-in { opacity: 0; transform: translateY(20px); animation: fadeIn .8s ease-out forwards; }
+    @keyframes fadeIn { to { opacity:1; transform: translateY(0); } }
+
+    /* Glow image */
+    .glow-img { border-radius: 18px; box-shadow: 0 6px 24px rgba(159,122,234,0.14); transition: all .28s ease; }
+    .glow-img:hover { transform: translateY(-6px); box-shadow: 0 10px 40px rgba(255,77,182,0.18); }
+
+    /* Nav underline hover */
+    .nav-link { position: relative; padding-bottom: 6px; }
+    .nav-link::after {
+      content:""; position:absolute; left:0; bottom:0; height:3px; width:0%; background:var(--gold); transition: width .28s ease;
+    }
+    .nav-link:hover::after { width:100%; }
+
+    /* Dropdown overlay */
+    .nav-overlay {
+      position: fixed; inset:0; background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(2px); display:none; z-index: 40;
+    }
+
+    /* Navbar fixed slide */
+    .nav-fixed { position: fixed; top:0; left:0; right:0; z-index:50; animation: slideDown .28s ease forwards; }
+    @keyframes slideDown { from { transform: translateY(-100%);} to { transform: translateY(0);} }
+
+    /* Fade slider */
+    .fade-slider { position: relative; width:100%; height:340px; overflow:hidden; border-radius:18px; }
+    .fade-slide { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition: opacity 1.1s ease-in-out; }
+    .fade-slide.active { opacity:1; }
+
+    /* Calendar basic */
+    .calendar-day { padding:0.6rem; border-radius:8px; transition: all .18s; }
+    .calendar-day:hover { transform: translateY(-4px); }
+
+    /* Mobile menu panel */
+    #mobileMenu { display:none; }
+
+    /* small screens adjustments */
+    @media (max-width: 767px) {
+      #mobileMenu { display:block; }
+      .desktop-menu { display:none; }
+    }
+  </style>
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+
+  <!-- OVERLAY for dropdown -->
+  <div id="overlay" class="nav-overlay"></div>
+
+  <header id="navbar" class="bg-purple-700 dark:bg-purple-900 text-white w-full">
+  <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+
+    <!-- LEFT: LOGO + TEKS -->
+    <div class="flex items-center gap-3 whitespace-nowrap">
+      <img src="image/logo uin.jpg" class="w-12 h-12 rounded-full border border-white shadow" alt="">
+      <img src="image/logo hmps.jpg" class="w-12 h-12 rounded-full border border-white shadow" alt="">
+      <h1 class="text-xl font-bold hidden md:block">GALERI SAINS DATA</h1>
+    </div>
+
+    <!-- CENTER: MENU -->
+    <nav class="flex-1 flex justify-center">
+      <ul class="flex gap-6 items-center font-semibold">
+
+        <li><a class="nav-link" href="#home">Beranda</a></li>
+        <li><a class="nav-link" href="#profil">Profil</a></li>
+
+        <!-- Dropdown -->
+        <li class="relative">
+          <button id="dropdownBtn" class="nav-link">Proker & Agenda ▾</button>
+          <ul id="dropdownMenu" class="hidden absolute left-0 mt-2 w-44 bg-purple-700 dark:bg-purple-800 rounded-xl shadow-lg z-50">
+            <li><a href="#proker" class="block px-4 py-2 hover:bg-purple-600">📌 Program Kerja</a></li>
+            <li><a href="#agenda" class="block px-4 py-2 hover:bg-purple-600">🗓 Agenda</a></li>
+          </ul>
+        </li>
+
+        <script>
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("dropdownBtn");
+  const menu = document.getElementById("dropdownMenu");
+
+  // Klik tombol → munculkan / sembunyikan menu
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    menu.classList.toggle("hidden");
+  });
+
+  // Klik di luar → tutup dropdown
+  document.addEventListener("click", () => {
+    if (!menu.classList.contains("hidden")) {
+      menu.classList.add("hidden");
+    }
+  });
+});
+</script>
+
+        <li><a class="nav-link" href="#struktur">Struktur</a></li>
+        <li><a class="nav-link" href="#shortvideo">🎥 Short Video</a></li>
+        <li><a class="nav-link" href="#kontak">Kontak</a></li>
+
+      </ul>
+    </nav>
+
+    <!-- RIGHT: DARK MODE -->
+    <button id="darkToggleDesktop"
+      class="px-3 py-1 rounded-lg bg-white text-black dark:bg-gray-700 dark:text-white">
+      🌙
+    </button>
+
+  </div>
+</nav>
+</header>
+
+
+      <!-- Mobile controls -->
+      <div class="flex items-center gap-2 md:hidden">
+        <button id="darkToggle" class="px-3 py-1 rounded-lg bg-white text-black">🌙</button>
+        <button id="hamburger" class="px-3 py-2 rounded-lg border border-white/20">☰</button>
+      </div>
+    </div>
+
+    <!-- mobile menu panel -->
+    <div id="mobileMenu" class="bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-4 py-4 shadow-md hidden">
+      <a href="#home" class="block py-2">Beranda</a>
+      <a href="#profil" class="block py-2">Profil</a>
+      <div class="py-2">
+        <div class="font-semibold">Proker & Agenda</div>
+        <a href="#proker" class="block py-1 pl-3">• Program Kerja</a>
+        <a href="#agenda" class="block py-1 pl-3">• Agenda</a>
+      </div>
+      <a href="#struktur" class="block py-2">Struktur</a>
+      <a href="#shortvideo" class="block py-2">Short Video</a>
+      <a href="#kontak" class="block py-2">Kontak</a>
+    </div>
+  </header>
+
+  <!-- HERO / BERANDA -->
+  <section id="home" class="bg-gradient-to-r from-purple-600 to-pink-500 dark:from-purple-800 dark:to-pink-700 text-white py-20">
+    <div class="max-w-5xl mx-auto px-6 text-center fade-in">
+      <h1 class="text-4xl md:text-5xl font-extrabold">HIMPUNAN MAHASISWA PROGRAM STUDI — <span class="text-yellow-200">SAINS DATA</span></h1>
+      <p class="mt-4 text-lg">Mengembangkan kompetensi data science melalui pelatihan, penelitian, dan pengabdian masyarakat.</p>
+      <div class="mt-8 flex justify-center gap-3">
+        <a href="#struktur" class="px-5 py-3 bg-white/20 rounded-lg hover:bg-white/30">Lihat Struktur</a>
+        <a href="#proker" class="px-5 py-3 bg-white/20 rounded-lg hover:bg-white/30">Lihat Proker</a>
+      </div>
+    </div>
+  </section>
+
+ <!-- PROFIL -->
+<section id="profil" class="py-16">
+  <div class="max-w-4xl mx-auto px-6 fade-in">
+    
+    <h2 class="text-3xl font-bold text-purple-700 dark:text-purple-300 text-center mb-8">
+      Profil HMPS Sains Data
+    </h2>
+
+   <!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profil HMPS Sains Data</title>
+
+<style>
+/* ===== WARNA TEMA ===== */
+:root {
+  --navy: #1A2A4F;
+  --blue: #6EC6FF;
+  --gold: #E9C46A;
+  --bg: #F8F9FC;
+  --text: #2B2B2B;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Poppins", sans-serif;
+  margin: 0;
+  padding: 0;
+  line-height: 1.6;
+}
+
+/* ===== CONTAINER ===== */
+.container {
+  width: 85%;
+  margin: auto;
+  padding: 20px;
+}
+
+/* ===== JUDUL ===== */
+.section-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--navy);
+  border-left: 6px solid var(--gold);
+  padding-left: 12px;
+  margin-top: 40px;
+}
+
+.card {
+  background: white;
+  padding: 20px 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  margin-top: 15px;
+}
+
+ul {
+  margin: 0;
+  padding-left: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- ===== TENTANG HMPS SAINS DATA ===== -->
+  <h2 class="section-title">Tentang HMPS Sains Data</h2>
+  <div class="card">
+    <p>Himpunan Mahasiswa Program Studi (HMPS) Sains Data merupakan organisasi mahasiswa yang berperan sebagai wadah aspirasi, kreativitas, dan pengembangan kompetensi mahasiswa Sains Data. HMPS Sains Data berfokus pada penguatan akademik, soft skill, serta pengembangan kegiatan berbasis data science yang inovatif, kolaboratif, dan bermanfaat bagi mahasiswa.</p>
+  </div>
+
+  <!-- ===== VISI ===== -->
+  <h2 class="section-title">Visi</h2>
+  <div class="card">
+    <p>Mewujudkan HMPS Sains Data yang solid, komunikatif, dan akademis untuk menjalin keselarasan yang harmonis.</strong></p>
+  </div>
+
+  <!-- ===== MISI ===== -->
+  <h2 class="section-title">Misi</h2>
+  <div class="card">
+    <ul>
+      <li>Membentuk Mahasiswa Sains Data yang interaktif.</li>
+      <li>Mewujudkan nilai demokrasi yang sehat dan aktif di lingkungan mahasiswa sains data.</li>
+      <li>Mewujudkan peran mahasiswa yang berani menjadi agen pembangunan, perubahan, dan agen pengembangan di era modern.</li>
+    </ul>
+  </div>
+
+  <!-- ===== TUJUAN ===== -->
+  <h2 class="section-title">Tujuan</h2>
+  <div class="card">
+    <ul>
+      <li>Mengkoordinasikan kegiatan kemahasiswaan di lingkungan Prodi Sains Data.</li>
+      <li>Menjadi wadah dalam meningkatkan kreativitas, prestasi, dan kompetensi mahasiswa.</li>
+      <li>Menghasilkan kegiatan dan program yang mendukung kompetensi data science.</li>
+      <li>Mewujudkan mahasiswa yang aktif, kritis, dan berintegritas.</li>
+    </ul>
+  </div>
+
+  <!-- ===== FUNGSI HMPS ===== -->
+  <h2 class="section-title">Fungsi HMPS</h2>
+  <div class="card">
+    <ul>
+      <li>Sebagai fasilitator pengembangan potensi akademik dan non-akademik mahasiswa.</li>
+      <li>Sebagai wadah aspirasi serta komunikasi mahasiswa Sains Data.</li>
+      <li>Sebagai penyelenggara kegiatan dan program kerja berbasis data science.</li>
+      <li>Sebagai representasi mahasiswa dalam forum akademik maupun kelembagaan.</li>
+    </ul>
+  </div>
+
+</div>
+
+</body>
+</html>
+
+
+ <!-- SLIDER FADE (HTML) -->
+<section id="kegiatan" class="py-12">
+  <div class="max-w-4xl mx-auto px-6">
+    <h2 class="text-2xl font-bold text-purple-700 dark:text-purple-300 mb-4 text-center">
+      Kegiatan HMPS — Galeri
+    </h2>
+
+    <div class="fade-slider mx-auto shadow-lg">
+      <img src="image/foto_hmps_1.jpg" alt="foto hmps 1" class="fade-slide active">
+      <img src="image/foto hmps 2.jpg" alt="fotoh mps 2" class="fade-slide">
+      <img src="image/foto hmps 3.jpg" alt="fotoh mps 3" class="fade-slide">
+      <img src="image/foto hmps 4.jpg" alt="fotoh mps 4" class="fade-slide">
+      <img src="image/foto hmps 5.jpg" alt="foto hmps 5" class="fade-slide">
+      <img src="image/foto hmps 6.jpg" alt="foto hmps 6" class="fade-slide">
+      <img src="image/foto hmps 7.jpg" alt="foto hmps 7" class="fade-slide">
+      <img src="image/foto hmps 8.jpg" alt="foto hmps 8" class="fade-slide">
+    </div>
+  </div>
+</section>
+
+<!-- CSS (bisa di <style> atau file .css) -->
+<style>
+.fade-slider {
+  position: relative;
+  width: 100%;
+  height: 420px;        /* atur sesuai kebutuhan */
+  overflow: hidden;
+  border-radius: 16px;
+  background: #f4f4f4;
+}
+
+.fade-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  pointer-events: none;
+}
+
+.fade-slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+</style>
+
+<!-- JS (letakkan sebelum </body>) -->
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const slides = Array.from(document.querySelectorAll('.fade-slide'));
+
+  // jika tidak ada slide -> hentikan, hindari error
+  if (!slides.length) {
+    console.warn('Slider: tidak ada gambar ditemukan. Periksa path gambar di folder /img/');
+    return;
+  }
+
+  let slideIndex = 0;
+  const delay = 3000; // ms
+
+  // Pastikan hanya 1 active pada awal
+  slides.forEach((s, i) => {
+    s.classList.toggle('active', i === 0);
+  });
+
+  function nextSlide() {
+    slides[slideIndex].classList.remove('active');
+    slideIndex = (slideIndex + 1) % slides.length;
+    slides[slideIndex].classList.add('active');
+  }
+
+  // gunakan interval yang mudah dibersihkan bila perlu
+  const intervalId = setInterval(nextSlide, delay);
+
+  // (opsional) jika mau hentikan saat user berpindah tab:
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearInterval(intervalId);
+    } else {
+      // restart interval ketika kembali (simple restart)
+      setInterval(nextSlide, delay);
+    }
+  }); 
+});
+</script>
+
+
+  <!-- STRUKTUR KEPEMIMPINAN -->
+  <section id="struktur" class="py-16 bg-white dark:bg-gray-800">
+    <div class="max-w-6xl mx-auto px-6 fade-in">
+      <h2 class="text-3xl font-bold text-center text-purple-700 dark:text-purple-300 mb-8">Struktur Kepengurusan</h2>
+
+      <!-- Ketua & Wakil -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto mb-8">
+        <div class="bg-white dark:bg-gray-900 p-6 rounded-2xl shadow card-hover text-center">
+          <img src="image/kai.jpg" alt="ketua" class="w-40 h-40 mx-auto rounded-full object-cover glow-img">
+          <h3 class="mt-4 font-semibold text-xl text-purple-700">Kaifa Robby</h3>
+          <p class="font-bold">Ketua Umum</p>
+        </div>
+        <div class="bg-white dark:bg-gray-900 p-6 rounded-2xl shadow card-hover text-center">
+          <img src="image/syahril.jpg" alt="wakil" class="w-40 h-40 mx-auto rounded-full object-cover glow-img">
+          <h3 class="mt-4 font-semibold text-xl text-purple-700">M. Syahril Ramadhan</h3>
+          <p class="font-bold">Wakil Ketua</p>
+        </div>
+      </div>
+
+      <div class="h-8"></div>
+
+      <!-- BPH -->
+      <div class="mb-10">
+        <h3 class="text-2xl font-bold text-center mb-6">Badan Pengurus Harian</h3>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 max-w-5xl mx-auto">
+          <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+            <img src="image/fia.jpg" class="w-32 h-32 mx-auto rounded-full glow-img">
+            <h4 class="mt-3 font-semibold">Yusufi Noviati</h4>
+            <p class="font-bold">Sekretaris 1</p>
+          </div>
+          <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+            <img src="image/tata.jpg" class="w-32 h-32 mx-auto rounded-full glow-img">
+            <h4 class="mt-3 font-semibold">Devita Rizqi Maulida</h4>
+            <p class="font-bold">Sekretaris 2</p>
+          </div>
+          <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+            <img src="image/depi.jpg" class="w-32 h-32 mx-auto rounded-full glow-img">
+            <h4 class="mt-3 font-semibold">Devi Mustika</h4>
+            <p class="font-bold">Bendahara 1</p>
+          </div>
+          <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+            <img src="image/nabila.jpg" class="w-32 h-32 mx-auto rounded-full glow-img">
+            <h4 class="mt-3 font-semibold">Nabila Juannita Enas</h4>
+            <p class="font-bold">Bendahara 2</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Departemen (PSDI, KBA, Riset, MP) -->
+      <div class="space-y-8">
+        <!-- PSDI -->
+        <div>
+          <h4 class="text-xl font-bold mb-4">Departemen PSDI</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="image/fitri.jpg" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Fitri Amelia</h5>
+              <p class="font-bold">Koordinator PSDI</p>
+            </div>
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="img/default.png" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Muhammad Royan Ramadani</h5>
+              <p class="font-bold">Anggota 1 PSDI</p>
+            </div>
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="image/mita.jpg" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Mita Nur Istiyani</h5>
+              <p class="font-bold">Anggota 2 PSDI</p>
+            </div>
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="image/ayun.jpg" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Ayun Farichah Khoniaro</h5>
+              <p class="font-bold">Anggota 3 PSDI</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- KBA -->
+        <div>
+          <h4 class="text-xl font-bold mb-4">Departemen KBA</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="image/alia.jpg" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Amalia Putri Setya A.</h5>
+              <p class="font-bold">Koordinator KBA</p>
+            </div>
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="image/nirma.jpg" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Nirma Ayu Suryaningtyas</h5>
+              <p class="font-bold">Anggota 1 KBA</p>
+            </div>
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="image/khopsa.jpg" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Khopsa Chanda Syaputri</h5>
+              <p class="font-bold">Anggota 2 KBA</p>
+            </div>
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="image/zidan.jpg" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Zidan Reffa Pratama</h5>
+              <p class="font-bold">Anggota 3  KBA</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Riset -->
+        <div>
+          <h4 class="text-xl font-bold mb-4">Departemen Riset</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="image/selva.jpg" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Selvalentina Rista A.</h5>
+              <p class="font-bold">Koordinator Riset</p>
+            </div>
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="img/default.png" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Muhammad Rif’an</h5>
+              <p class="font-bold">Anggota 1 Riset</p>
+            </div>
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="image/zahra.jpg" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Azzahra Lailatun Nahdi</h5>
+              <p class="font-bold">Anggota 2 Riset</p>
+            </div>
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="image/rina.jpg" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Rina Tisna Nurasih</h5>
+              <p class="font-bold">Anggota 3 Riset</p>
+            </div>
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="img/default.png" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Diandra Nikenita Azalia Islami</h5>
+              <p class="font-bold">Anggota 4 Riset</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- MP -->
+        <div>
+          <h4 class="text-xl font-bold mb-4">Departemen MP</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="image/asya.jpg" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Maheswari Pasa Putri S.</h5>
+              <p class="font-bold">Koordinator MP</p>
+            </div>
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="image/nabil.jpg" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Nabil Surya Al Hakim</h5>
+              <p class="font-bold">Anggota 1 MP</p>
+            </div>
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="image/fiko.jpg" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Alfiko Agra Rasya Valentino</h5>
+              <p class="font-bold">Anggota 2 MP</p>
+            </div>
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="image/ninda.jpg" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Aninda Rizqi Amelia</h5>
+              <p class="font-bold">Anggota 3 MP</p>
+            </div>
+            <div class="bg-white dark:bg-gray-900 p-5 rounded-2xl shadow text-center">
+              <img src="image/sifa.jpg" class="w-28 h-28 mx-auto rounded-full glow-img">
+              <h5 class="mt-3 font-semibold">Sifa Sabrina</h5>
+              <p class="font-bold">Anggota 4 MP</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+<!-- =============================== -->
+<!-- PROGRAM KERJA BERDASARKAN DEPARTEMEN -->
+<!-- =============================== -->
+<section id="proker" class="py-20 px-6 fade-in">
+  <h2 class="text-4xl font-bold text-center text-purple-700 dark:text-purple-300 mb-10">
+    📌 Program Kerja Berdasarkan Departemen
+  </h2>
+
+  <p class="text-center max-w-2xl mx-auto mb-12 text-lg">
+    Klik salah satu departemen untuk melihat daftar program kerja lengkap.
+  </p>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+
+    <div onclick="openModal('modalBPH_proker')" class="cursor-pointer bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-xl hover:scale-105 transition">
+      <h3 class="text-2xl font-bold text-purple-700 dark:text-purple-300">BPH</h3>
+      <p class="text-sm mt-2">Badan Pengurus Harian</p>
+    </div>
+
+    <div onclick="openModal('modalPSDI_proker')" class="cursor-pointer bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-xl hover:scale-105 transition">
+      <h3 class="text-2xl font-bold text-purple-700 dark:text-purple-300">PSDI</h3>
+      <p class="text-sm mt-2">Pengembangan Sumber Daya Insani</p>
+    </div>
+
+    <div onclick="openModal('modalKBA_proker')" class="cursor-pointer bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-xl hover:scale-105 transition">
+      <h3 class="text-2xl font-bold text-purple-700 dark:text-purple-300">KBA</h3>
+      <p class="text-sm mt-2">Kedutaan Besar & Advokasi</p>
+    </div>
+
+    <div onclick="openModal('modalRISET_proker')" class="cursor-pointer bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-xl hover:scale-105 transition">
+      <h3 class="text-2xl font-bold text-purple-700 dark:text-purple-300">RISET</h3>
+      <p class="text-sm mt-2">Departemen Riset & Ilmiah</p>
+    </div>
+
+    <div onclick="openModal('modalMEDIA_proker')" class="cursor-pointer bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-xl hover:scale-105 transition">
+      <h3 class="text-2xl font-bold text-purple-700 dark:text-purple-300">MEDIA PRO</h3>
+      <p class="text-sm mt-2">Media, Publikasi, Dokumentasi</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- =============================== -->
+<!--  MODAL PROKER (ID DIBEDAKAN)   -->
+<!-- =============================== -->
+
+<div id="modalBPH_proker" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4">
+  <div class="bg-white dark:bg-gray-900 p-6 rounded-3xl max-w-2xl w-full shadow-xl">
+    <h3 class="text-2xl font-bold text-purple-700 mb-4">Program Kerja – BPH</h3>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300">
+      <li>• SaintAvers</li>
+      <li>• Sidang Paripurna</li>
+      <li>• Inventarisasi</li>
+      <li>• Berita Acara</li>
+    </ul>
+    <button onclick="closeModal('modalBPH_proker')" class="mt-6 bg-purple-600 text-white px-4 py-2 rounded-lg">Tutup</button>
+  </div>
+</div>
+
+<div id="modalPSDI_proker" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4">
+  <div class="bg-white dark:bg-gray-900 p-6 rounded-3xl max-w-2xl w-full shadow-xl">
+    <h3 class="text-2xl font-bold text-purple-700 mb-4">Program Kerja – PSDI</h3>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300">
+      <li>• Sainta Friendship Day</li>
+      <li>• PKD Sainta Synergy</li>
+    </ul>
+    <button onclick="closeModal('modalPSDI_proker')" class="mt-6 bg-purple-600 text-white px-4 py-2 rounded-lg">Tutup</button>
+  </div>
+</div>
+
+<div id="modalKBA_proker" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4">
+  <div class="bg-white dark:bg-gray-900 p-6 rounded-3xl max-w-2xl w-full shadow-xl">
+    <h3 class="text-2xl font-bold text-purple-700 mb-4">Program Kerja – KBA</h3>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300">
+      <li>• Shinning Ramadhan</li>
+      <li>• DIGTA – Dialog Sains Data</li>
+    </ul>
+    <button onclick="closeModal('modalKBA_proker')" class="mt-6 bg-purple-600 text-white px-4 py-2 rounded-lg">Tutup</button>
+  </div>
+</div>
+
+<div id="modalRISET_proker" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4">
+  <div class="bg-white dark:bg-gray-900 p-6 rounded-3xl max-w-2xl w-full shadow-xl">
+    <h3 class="text-2xl font-bold text-purple-700 mb-4">Program Kerja – Departemen Riset</h3>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300">
+      <li>• Polisinta</li>
+      <li>• SENADA</li>
+    </ul>
+    <button onclick="closeModal('modalRISET_proker')" class="mt-6 bg-purple-600 text-white px-4 py-2 rounded-lg">Tutup</button>
+  </div>
+</div>
+
+<div id="modalMEDIA_proker" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4">
+  <div class="bg-white dark:bg-gray-900 p-6 rounded-3xl max-w-2xl w-full shadow-xl">
+    <h3 class="text-2xl font-bold text-purple-700 mb-4">Program Kerja – Media Pro</h3>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300">
+      <li>• Saintavid</li>
+      <li>• Workshop Skill-Up</li>
+    </ul>
+    <button onclick="closeModal('modalMEDIA_proker')" class="mt-6 bg-purple-600 text-white px-4 py-2 rounded-lg">Tutup</button>
+  </div>
+</div>
+
+<!-- =============================== -->
+<!-- AGENDA BERDASARKAN DEPARTEMEN -->
+<!-- =============================== -->
+<section id="agenda" class="py-20 px-6 fade-in">
+  <h2 class="text-4xl font-bold text-center text-purple-700 dark:text-purple-300 mb-10">
+    🗓 Agenda Berdasarkan Departemen
+  </h2>
+
+  <p class="text-center max-w-2xl mx-auto mb-12 text-lg">
+    Klik salah satu departemen untuk melihat daftar agenda lengkap.
+  </p>
+
+  <!-- GRID 5 CARD -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+
+    <!-- CARD 1 - BPH -->
+    <div onclick="openModal('modalBPH')" class="cursor-pointer bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-xl hover:scale-105 transition">
+      <h3 class="text-2xl font-bold text-purple-700 dark:text-purple-300">BPH</h3>
+      <p class="text-sm mt-2">Badan Pengurus Harian</p>
+    </div>
+
+    <!-- CARD 2 - PSDI -->
+    <div onclick="openModal('modalPSDI')" class="cursor-pointer bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-xl hover:scale-105 transition">
+      <h3 class="text-2xl font-bold text-purple-700 dark:text-purple-300">PSDI</h3>
+      <p class="text-sm mt-2">Pengembangan Sumber Daya Insani</p>
+    </div>
+
+    <!-- CARD 3 - KBA -->
+    <div onclick="openModal('modalKBA')" class="cursor-pointer bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-xl hover:scale-105 transition">
+      <h3 class="text-2xl font-bold text-purple-700 dark:text-purple-300">KBA</h3>
+      <p class="text-sm mt-2">Kedutaan Besar & Advokasi</p>
+    </div>
+
+    <!-- CARD 4 - RISET -->
+    <div onclick="openModal('modalRISET')" class="cursor-pointer bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-xl hover:scale-105 transition">
+      <h3 class="text-2xl font-bold text-purple-700 dark:text-purple-300">RISET</h3>
+      <p class="text-sm mt-2">Departemen Riset & Ilmiah</p>
+    </div>
+
+    <!-- CARD 5 - MEDIA PRO -->
+    <div onclick="openModal('modalMEDIA')" class="cursor-pointer bg-white dark:bg-gray-800 p-6 rounded-3xl shadow-xl hover:scale-105 transition">
+      <h3 class="text-2xl font-bold text-purple-700 dark:text-purple-300">MEDIA PRO</h3>
+      <p class="text-sm mt-2">Media, Publikasi, Dokumentasi</p>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- =============================== -->
+<!-- MODAL AGENDA (ID TIDAK DIBUAT DUPLIKAT) -->
+<!-- =============================== -->
+
+<div id="modalBPH" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4">
+  <div class="bg-white dark:bg-gray-900 p-6 rounded-3xl max-w-2xl w-full shadow-xl">
+    <h3 class="text-2xl font-bold text-purple-700 mb-4">Agenda – BPH</h3>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300">
+      <li>• Inventarisasi</li>
+      <li>• Berita Acara</li>
+      <li>• Rapat Triwulan & Progress Report</li>
+      <li>• Seragamisasi</li>
+      <li>• Pembekalan Administrasi</li>
+    </ul>
+    <button onclick="closeModal('modalBPH')" class="mt-6 bg-purple-600 text-white px-4 py-2 rounded-lg">Tutup</button>
+  </div>
+</div>
+
+<div id="modalPSDI" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4">
+  <div class="bg-white dark:bg-gray-900 p-6 rounded-3xl max-w-2xl w-full shadow-xl">
+    <h3 class="text-2xl font-bold text-purple-700 mb-4">Agenda – PSDI</h3>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300">
+      <li>• Shining Ramadhan: Sainta Iftar Harmony</li>
+      <li>• SaintaFam Days</li>
+      <li>• Sainsta OneData</li>
+      <li>• Sainta Insights</li>
+    </ul>
+    <button onclick="closeModal('modalPSDI')" class="mt-6 bg-purple-600 text-white px-4 py-2 rounded-lg">Tutup</button>
+  </div>
+</div>
+
+<div id="modalKBA" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4">
+  <div class="bg-white dark:bg-gray-900 p-6 rounded-3xl max-w-2xl w-full shadow-xl">
+    <h3 class="text-2xl font-bold text-purple-700 mb-4">Agenda – KBA</h3>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300">
+      <li>• DIGTA – Dialog Sains Data</li>
+      <li>• Sains Data Entrepreneurship</li>
+    </ul>
+    <button onclick="closeModal('modalKBA')" class="mt-6 bg-purple-600 text-white px-4 py-2 rounded-lg">Tutup</button>
+  </div>
+</div>
+
+<div id="modalRISET" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4">
+  <div class="bg-white dark:bg-gray-900 p-6 rounded-3xl max-w-2xl w-full shadow-xl">
+    <h3 class="text-2xl font-bold text-purple-700 mb-4">Agenda – Departemen Riset</h3>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300">
+      <li>• Ruang Riset (Setiap 2 Bulan)</li>
+    </ul>
+    <button onclick="closeModal('modalRISET')" class="mt-6 bg-purple-600 text-white px-4 py-2 rounded-lg">Tutup</button>
+  </div>
+</div>
+
+<div id="modalMEDIA" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center p-4">
+  <div class="bg-white dark:bg-gray-900 p-6 rounded-3xl max-w-2xl w-full shadow-xl">
+    <h3 class="text-2xl font-bold text-purple-700 mb-4">Agenda – Media Pro</h3>
+    <ul class="space-y-3 text-gray-700 dark:text-gray-300">
+      <li>• DESINTA (Desain Sains Data)</li>
+      <li>• MEDIADOC (Dokumentasi)</li>
+      <li>• PMP (Publication of Media Pro)</li>
+    </ul>
+    <button onclick="closeModal('modalMEDIA')" class="mt-6 bg-purple-600 text-white px-4 py-2 rounded-lg">Tutup</button>
+  </div>
+</div>
+
+      <!-- modal -->
+      <div id="eventModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white dark:bg-gray-900 rounded-xl p-6 max-w-md w-full">
+          <h3 id="eventDate" class="font-bold mb-2"></h3>
+          <div id="eventList" class="text-sm mb-4"></div>
+          <div class="text-right">
+            <button id="closeModal" class="px-4 py-2 rounded bg-purple-600 text-white">Tutup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+function openModal(id) {
+  document.getElementById(id).classList.remove('hidden');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+</script>
+
+  <!-- SHORT VIDEO -->
+  <section id="shortvideo" class="py-16">
+    <div class="max-w-6xl mx-auto px-6 fade-in">
+      <h2 class="text-3xl font-bold text-center text-purple-700 dark:text-purple-300 mb-6">🎥 Short Video Sains Data</h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        <div class="rounded-xl overflow-hidden shadow">
+          <video src="image/short movie.mp4" controls class="w-full h-9:16 object-cover"></video>
+        </div>
+        <div class="rounded-xl overflow-hidden shadow">
+          <video src="image/profil hmps.mp4" controls class="w-full h-56 object-cover"></video>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT / FOOTER -->
+  <footer id="kontak" class="bg-purple-700 text-white py-12">
+    <div class="max-w-5xl mx-auto px-6 text-center">
+      <h3 class="text-xl font-bold">HMPS SAINS DATA - UIN GUS DUR</h3>
+      <p class="mt-2">Kampus 1 UIN K.H. Abdurrahman Wahid Pekalongan — Jl. Kusuma Bangsa, Panjang Baru</p>
+      <p class="mt-2">Email: hmpssainta@uingusdur.ac.id • Telp: 085866768572</p>
+      <p class="mt-6 text-sm opacity-90">© 2025 HMPS Sains Data</p>
+    </div>
+  </footer>
+
+  <!-- JS: slider, dropdown overlay, sticky navbar, mobile menu, darkmode, calendar modal -->
+  <script>
+    /* ====== SLIDER FADE (auto) ====== */
+    (function() {
+      const slides = document.querySelectorAll('.fade-slide');
+      if (!slides || slides.length === 0) return;
+      let si = 0;
+      slides[si].classList.add('active');
+      setInterval(() => {
+        slides[si].classList.remove('active');
+        si = (si + 1) % slides.length;
+        slides[si].classList.add('active');
+      }, 3000);
+    })();
+
+    /* ====== DROPDOWN + OVERLAY (desktop) ====== */
+    const dropdownBtn = document.getElementById('dropdownBtn');
+    const dropdownMenu = document.getElementById('dropdownMenu');
+    const overlay = document.getElementById('overlay');
+    if (dropdownBtn && dropdownMenu && overlay) {
+      dropdownBtn.addEventListener('mouseenter', () => {
+        dropdownMenu.classList.remove('hidden');
+        overlay.style.display = 'block';
+      });
+      // hide when leaving header area
+      document.getElementById('navbar').addEventListener('mouseleave', () => {
+        dropdownMenu.classList.add('hidden');
+        overlay.style.display = 'none';
+      });
+      // allow click on overlay to hide
+      overlay.addEventListener('click', () => {
+        dropdownMenu.classList.add('hidden');
+        overlay.style.display = 'none';
+      });
+    }
+
+    /* ====== SMOOTH SCROLL WHEN DROPDOWN ITEMS CLICKED ====== */
+    document.querySelectorAll('#dropdownMenu a').forEach(a => {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        const href = a.getAttribute('href');
+        const el = document.querySelector(href);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        // hide dropdown + overlay
+        dropdownMenu.classList.add('hidden');
+        overlay.style.display = 'none';
+      });
+    });
+
+    /* ====== NAVBAR sticky on scroll ====== */
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 8) navbar.classList.add('nav-fixed', 'shadow-2xl');
+      else navbar.classList.remove('nav-fixed', 'shadow-2xl');
+    });
+
+    /* ====== MOBILE MENU ====== */
+    const hamburger = document.getElementById('hamburger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    if (hamburger && mobileMenu) {
+      hamburger.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    }
+
+    /* ====== DARK MODE ====== */
+    const darkDesktop = document.getElementById('darkToggleDesktop');
+    const darkMobile = document.getElementById('darkToggle');
+    function toggleDark() { document.documentElement.classList.toggle('dark'); }
+    if (darkDesktop) darkDesktop.addEventListener('click', toggleDark);
+    if (darkMobile) darkMobile.addEventListener('click', toggleDark);
+
+    /* ====== Accessibility: scroll dropdown with keyboard (optional) ====== */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('#dropdownMenu').forEach(el => el.classList.add('hidden'));
+        overlay.style.display = 'none';
+        document.getElementById('mobileMenu') && document.getElementById('mobileMenu').classList.add('hidden');
+      }
+    });
+
+    /* ====== Ensure dropdown links smooth scroll behavior for direct nav links too ====== */
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', (e) => {
+        const href = a.getAttribute('href');
+        if (!href || href === '#') return;
+        const el = document.querySelector(href);
+        if (el) {
+          e.preventDefault();
+          el.scrollIntoView({ behavior:'smooth', block:'start' });
+          // hide mobile menu if open
+          document.getElementById('mobileMenu') && document.getElementById('mobileMenu').classList.add('hidden');
+        }
+      });
+    });
+  </script>
+ <script>
+function openModal(id) {
+  const modal = document.getElementById(id);
+
+  modal.classList.remove("hidden");
+
+  // Tambah animasi buka
+  const popup = modal.querySelector(".modal-popup");
+  popup.classList.remove("modal-close");
+  popup.classList.add("modal-open");
+
+  // Kunci background scroll
+  document.body.style.overflow = "hidden";
+
+  // Auto scroll ke atas
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  const popup = modal.querySelector(".modal-popup");
+
+  // Tambah animasi close
+  popup.classList.add("modal-close");
+
+  // Menunggu animasi selesai
+  setTimeout(() => {
+    modal.classList.add("hidden");
+    popup.classList.remove("modal-close");
+    document.body.style.overflow = "auto"; // buka scroll kembali
+  }, 250);
+}
+</script>
+
+<body>
+<html>
+
+  
